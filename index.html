@@ -15,6 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 
   <style>
     /* =========================================================================
@@ -1263,6 +1264,7 @@
     (() => {
       
       const WEB3FORMS_ACCESS_KEY = 'ccb84e10-b1a6-4ab0-8014-fb0911081711';
+      if (window.emailjs) emailjs.init({ publicKey: 'fF-M13USe7yrNd9dC' });
 
       /* 1. Subtle Atmospheric Dust / Star Particles */
       const canvas = document.getElementById('particle-canvas');
@@ -1454,7 +1456,14 @@
             const data = await res.json();
 
             if (res.ok && data.success) {
-              showAlert('success', `You're on the list (${role}). We'll email ${email} soon.`);
+            try {
+            if (window.emailjs) {
+             await emailjs.send('service_1sf6v1r', 'template_56wlvsd', { to_email: email, role });
+            }
+         } catch (mailErr) {
+            console.warn('Auto-reply failed:', mailErr);
+           }
+            showAlert('success', `You're on the list (${role}). We'll email ${email} soon.`);
               form.reset();
               roleBtns.forEach((b, i) => b.classList.toggle('active', i === 0));
               if (roleInput) roleInput.value = 'Freelancer';
